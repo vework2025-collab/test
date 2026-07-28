@@ -1,328 +1,679 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>Vasansi Jaipur Order Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orders Dashboard — Vasansi Jaipur</title>
 <style>
-  body { font-family: "Segoe UI", sans-serif; background: #f7f8fa; padding: 20px; }
-  h1 { text-align: center; margin-bottom: 15px; }
-
-  table { width: 100%; border-collapse: collapse; background: white; }
-  th, td {
-    border: 1px solid #ddd;
-    padding: 6px 8px;
-    text-align: left;
-    font-size: 13px;
-    vertical-align: center;
-    white-space: nowrap;
+  :root{
+    --navy:#1f2a44;
+    --navy-light:#2c3a5e;
+    --blue:#2f6fed;
+    --blue-dark:#1f56c9;
+    --green:#3fa66b;
+    --amber:#d98f2b;
+    --red:#d64545;
+    --bg:#f3f5f9;
+    --panel:#ffffff;
+    --border:#e1e5ee;
+    --text:#1e2433;
+    --text-dim:#6b7280;
+    --radius:8px;
   }
-  th { background: #f2f2f2; position: sticky; top: 0; z-index: 2; cursor: pointer; }
-  th.sort-asc::after { content: " ▲"; }
-  th.sort-desc::after { content: " ▼"; }
-
-  img { width: 100px; height: 150px; object-fit: cover; border-radius: 5px; }
-
-  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 15px; }
-  select, input, button { padding: 6px; border-radius: 4px; border: 1px solid #ccc; }
-  button { background: #007bff; color: white; cursor: pointer; border: none; }
-  button:hover { background: #0056b3; }
-  #searchBar { width: 260px; }
-
-  .save-btn { background: #28a745; color: white; padding: 5px 10px; border-radius: 4px; border: none; cursor: pointer; }
-  .save-btn:hover { background: #218838; }
-
-  .remark-cell { white-space: normal; max-width: 400px; min-width: 150px; }
-
-  /* Pagination styling */
-  .pagination { text-align: center; margin-top: 10px; }
-  .pagination button {
-    margin: 0 2px;
-    padding: 5px 10px;
-    border: 1px solid #007bff;
-    border-radius: 4px;
-    background: white;
-    color: #007bff;
-    cursor: pointer;
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
   }
-.controls label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-  .pagination button.active { background: #007bff; color: white; }
-  .pagination button[disabled] { opacity: 0.4; cursor: not-allowed; }
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--navy-light));
+    color:#fff;
+    padding:20px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  header h1{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:.2px;
+  }
+  header .sub{
+    font-size:12.5px;
+    color:#c7cee3;
+    margin-top:2px;
+  }
+  .conn-badge{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    background:rgba(255,255,255,.08);
+    padding:8px 14px;
+    border-radius:999px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#8a93ab;}
+  .dot.on{background:var(--green);}
+  .dot.off{background:var(--red);}
 
-  /* Show entries dropdown */
-  #entriesSelect { border: 1px solid #ccc; border-radius: 4px; padding: 4px 6px; margin: 0 4px; }
+  main{padding:22px 28px 60px;max-width:1500px;margin:0 auto;}
 
-  .status-checkboxes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 1010px; margin: 0 auto; }
-  .status-checkboxes label { font-size: 15px; display: flex; align-items: center; gap: 4px; }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin-bottom:18px;
+  }
+  .panel h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    color:var(--text-dim);
+    margin:0 0 14px;
+  }
+  .setup-grid{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:10px;
+    align-items:end;
+  }
+  label{
+    display:block;
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-bottom:5px;
+    font-weight:600;
+  }
+  input[type=text], input[type=search], select{
+    width:100%;
+    padding:9px 11px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:14px;
+    background:#fff;
+    color:var(--text);
+  }
+  input:focus, select:focus{outline:2px solid var(--blue);outline-offset:1px;}
+
+  button{
+    cursor:pointer;
+    border:none;
+    border-radius:6px;
+    font-size:13.5px;
+    font-weight:600;
+    padding:9px 16px;
+    transition:filter .15s;
+  }
+  button:hover{filter:brightness(1.06);}
+  button:active{filter:brightness(.95);}
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-secondary{background:#eef1f7;color:var(--text);}
+  .btn-save{background:var(--green);color:#fff;padding:6px 12px;font-size:12.5px;}
+  .btn-save:disabled{background:#b9d9c5;cursor:default;}
+
+  .toolbar{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .toolbar .field{min-width:220px;}
+  .toolbar .grow{flex:1;min-width:220px;}
+  .stat{
+    font-size:12.5px;
+    color:var(--text-dim);
+    margin-left:auto;
+  }
+
+  .table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:#fff;
+  }
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:900px;}
+  thead th{
+    background:#f7f8fb;
+    text-align:left;
+    padding:11px 12px;
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--text-dim);
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+    position:sticky;
+    top:0;
+  }
+  tbody tr{border-bottom:1px solid var(--border);}
+  tbody tr:hover{background:#fafbfd;}
+  tbody td{padding:10px 12px;vertical-align:top;}
+  td.thumb img{
+    width:44px;height:56px;object-fit:cover;border-radius:4px;border:1px solid var(--border);
+  }
+  .muted{color:var(--text-dim);}
+  .badge{
+    display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;
+    background:#eef1f7;color:var(--text);
+  }
+  .badge.status-empty{background:#f2f2f2;color:#9aa0ab;}
+  .badge.status-picked{background:#fff3e0;color:var(--amber);}
+  .badge.status-dispatched, .badge.status-shipped, .badge.status-readytoship{background:#e5f0ff;color:var(--blue);}
+  .badge.status-delivered, .badge.status-completed, .badge.status-done{background:#e6f6ec;color:var(--green);}
+  .badge.status-cancelled{background:#fdeaea;color:var(--red);}
+
+  .edit-cell{display:flex;flex-direction:column;gap:6px;min-width:170px;}
+  .edit-row{display:flex;gap:6px;}
+  .edit-row select, .edit-row input{font-size:12.5px;padding:6px 8px;}
+  .details-toggle{
+    background:none;border:none;color:var(--blue);font-size:12.5px;font-weight:600;padding:0;
+  }
+  .details-panel{
+    display:none;background:#f9fafc;padding:12px 16px;font-size:12.5px;
+  }
+  .details-panel.open{display:table-row;}
+  .details-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 18px;
+  }
+  .details-grid div b{display:block;color:var(--text-dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:2px;}
+
+  .empty-state{padding:50px 20px;text-align:center;color:var(--text-dim);}
+  .save-msg{font-size:11.5px;margin-left:4px;}
+  .save-msg.ok{color:var(--green);}
+  .save-msg.err{color:var(--red);}
+
+  footer{text-align:center;color:var(--text-dim);font-size:12px;padding:20px;}
+
+  .btn-add{background:var(--navy);color:#fff;}
+
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(20,24,38,.55);
+    align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:50;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:#fff;border-radius:var(--radius);width:100%;max-width:640px;
+    padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  .modal h3{margin:0 0 4px;font-size:17px;}
+  .modal .modal-sub{font-size:12.5px;color:var(--text-dim);margin-bottom:16px;}
+  .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;max-height:55vh;overflow-y:auto;padding-right:4px;}
+  .modal-grid .full{grid-column:1 / -1;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .modal-msg{font-size:12.5px;margin-right:auto;align-self:center;}
+  .modal-msg.ok{color:var(--green);}
+  .modal-msg.err{color:var(--red);}
+  @media (max-width:560px){.modal-grid{grid-template-columns:1fr;}}
+  @media (max-width:640px){
+    .setup-grid{grid-template-columns:1fr;}
+    header{padding:16px 18px;}
+    main{padding:16px;}
+  }
 </style>
 </head>
 <body>
 
-<h1>💻 Vasansi Jaipur Order Dashboard</h1>
+<header>
+  <div>
+    <h1>Orders Dashboard</h1>
+    <div class="sub">Branch Sale Orders — live view &amp; status updates</div>
+  </div>
+  <div class="conn-badge"><span class="dot off" id="connDot"></span><span id="connText">Not connected</span></div>
+</header>
 
-<!-- Filters -->
-<div class="controls">
-  <label>Order No: <input type="text" id="filterOrderNo" placeholder="Enter order no..."></label>
-  <label>Order Date: <input type="date" id="filterOrderStart"> to <input type="date" id="filterOrderEnd"></label>
-  <label>Delivery Date: <input type="date" id="filterDeliveryStart"> to <input type="date" id="filterDeliveryEnd"></label>
-  <label>Unit: <select id="filterUnit"></select></label>
-<label>Sheet Name: <select id="filterSheet"></select></label>
+<main>
 
+  <div class="panel" id="setupPanel">
+    <h2>1. Connect your Google Sheet</h2>
+    <div class="setup-grid">
+      <div>
+        <label for="apiUrl">Apps Script Web App URL (the one ending in /exec)</label>
+        <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/XXXXXXXX/exec">
+      </div>
+      <div>
+        <button class="btn-primary" id="connectBtn">Connect</button>
+      </div>
+    </div>
+    <div class="sub" style="margin-top:10px;color:var(--text-dim);font-size:12.5px;">
+      Don't have this yet? Open the accompanying <code>AppsScript_Code.gs</code> file, paste it into
+      Extensions → Apps Script in your sheet, deploy it as a Web App, and paste the URL it gives you above.
+    </div>
+  </div>
+
+  <div class="panel" id="workPanel" style="display:none;">
+    <div class="toolbar">
+      <div class="field">
+        <label for="sheetSelect">Sheet (tab)</label>
+        <select id="sheetSelect"></select>
+      </div>
+      <div class="field">
+        <label for="statusFilter">Status</label>
+        <select id="statusFilter"><option value="">All</option></select>
+      </div>
+      <div class="grow">
+        <label for="searchBox">Search</label>
+        <input type="search" id="searchBox" placeholder="Search order no, customer, design, phone…">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn-secondary" id="refreshBtn">↻ Refresh</button>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button class="btn-add" id="newOrderBtn">+ New Order</button>
+      </div>
+      <div class="stat" id="rowStat"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="ordersTable">
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display:none;">No orders match your filters.</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>Reads and writes directly to your Google Sheet via Apps Script. Nothing is stored outside your sheet.</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>New order</h3>
+    <div class="modal-sub" id="modalSheetName"></div>
+    <div class="modal-grid" id="modalGrid"></div>
+    <div class="modal-actions">
+      <span class="modal-msg" id="modalMsg"></span>
+      <button class="btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn-primary" id="modalSave">Add order</button>
+    </div>
+  </div>
 </div>
-
-<!-- Multi-status Filter -->
-<div class="controls">
-  <label><strong>Status:</strong></label>
-  <div class="status-checkboxes" id="statusCheckboxes"></div>
-  <button onclick="applyFilters()">Apply</button>
-  <button onclick="resetFilters()">Reset</button>
-</div>
-
-<!-- Search + Show Entries -->
-<div class="controls" style="justify-content: space-between; align-items: center;">
-  <input type="text" id="searchBar" placeholder="🔍 Search..." oninput="searchTable()">
-  <label>Show 
-    <select id="entriesSelect" onchange="changeEntries()">
-      <option value="10">10</option>
-      <option value="25" selected>25</option>
-      <option value="50">50</option>
-      <option value="100">100</option>
-    </select> entries
-  </label>
-</div>
-
-<table id="dataTable"></table>
-<div class="pagination" id="pagination"></div>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzcqPaW_Fc2jhCsmuWZ8mibBucxZUhrrt-zSqZLblC0EMcJQLo5BdTj7UbB5mpjn9XXMQ/exec";  // Replace this
-const FIXED_SHEETS = [
-  "Branch Sales Order", "Jaipur Sales Order", "Jaipur Alterations",
-  "Exhibition Sales Order", "Wholesale Order"
+let API_URL = '';
+let currentSheet = '';
+let currentHeaders = [];
+let currentRows = [];
+let editState = {}; // rowNumber -> {field: value}
+
+const STATUS_OPTIONS = ['Pending','Picked','Packed','Ready To Ship','Dispatched','Shipped','Delivered','Cancelled','On Hold'];
+
+const PRIORITY_KEYS = [
+  /order\s*no/i, /order\s*date/i, /customer\s*name/i, /contact/i, /phone/i,
+  /design\s*no/i, /item/i, /delivery\s*date/i, /branch/i, /unit/i, /size/i, /qty/i
 ];
-const INCLUDED_COLUMNS = [
-  "Timestamp","Sheet Name","Order No. ",
-  "Order Date","Delivery Date","Item","Design No. ","Unit",
-  "Product Image","Order Form Photo","Remark","Status","Jobber Name"
-];
 
-let headers=[], rows=[], filteredRows=[], currentSort={index:null,dir:-1};
-let currentPage=1, rowsPerPage=25;
+const $ = (id) => document.getElementById(id);
 
-const safeLower = v => (v==null?"":String(v).toLowerCase());
-const clean = arr => Array.isArray(arr)?arr.filter(r=>Array.isArray(r)).map(r=>r.map(c=>c==null?"":String(c))):[];
+$('connectBtn').addEventListener('click', connect);
+$('refreshBtn').addEventListener('click', () => loadSheetData(currentSheet));
+$('sheetSelect').addEventListener('change', (e) => loadSheetData(e.target.value));
+$('searchBox').addEventListener('input', renderTable);
+$('statusFilter').addEventListener('change', renderTable);
+$('newOrderBtn').addEventListener('click', openNewOrderModal);
+$('modalCancel').addEventListener('click', closeModal);
+$('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
+$('modalSave').addEventListener('click', submitNewOrder);
 
-function formatDateTime(val) {
-  if (!val) return "";
-  const d = new Date(val);
-  return isNaN(d)
-    ? val
-    : d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-}
+// Columns we never show in the "add order" form — auto-filled or generated by the sheet.
+const SKIP_IN_FORM = [/^sr\s*no\.?$/i, /timestamp/i, /^message$/i, /email\s*address/i];
 
+function openNewOrderModal() {
+  if (!currentHeaders.length) { alert('Load a sheet first.'); return; }
+  $('modalSheetName').textContent = `Adding to: ${currentSheet}`;
+  const grid = $('modalGrid');
+  grid.innerHTML = '';
+  $('modalMsg').textContent = '';
+  $('modalMsg').className = 'modal-msg';
 
-function toThumb(url){
-  if(!url||typeof url!=="string")return"";
-  const idMatch=url.match(/[-\w]{25,}/);
-  const id=idMatch?idMatch[0]:null;
-  return id?`https://drive.google.com/thumbnail?id=${id}&sz=w200-h200`:"";
-}
+  currentHeaders.forEach(h => {
+    if (!h) return;
+    if (SKIP_IN_FORM.some(rx => rx.test(h))) return;
 
-async function loadData(){
-  document.getElementById("dataTable").innerHTML="<tr><td>Loading data...</td></tr>";
-  try{
-    const res=await fetch(SCRIPT_URL);
-    const data=await res.json();
-    const combined=combineSheetsObject(data);
-    headers=combined[0].map(h=>h||"");
-    rows=clean(combined.slice(1));
-    rows.sort((a,b)=>new Date(b[0])-new Date(a[0]));
-    filteredRows=rows;
-    populateFilters();
-    renderTable();
-  }catch(e){document.getElementById("dataTable").innerHTML=`<tr><td>❌ ${e.message}</td></tr>`;}
-}
+    const field = document.createElement('div');
+    const isLong = /remark|address|photo|image/i.test(h);
+    if (isLong) field.className = 'full';
 
-function combineSheetsObject(obj){
-  const out=[INCLUDED_COLUMNS];
-  FIXED_SHEETS.forEach(sheet=>{
-    const sheetData=obj[sheet];
-    if(!Array.isArray(sheetData)||sheetData.length<2)return;
-    const headers=sheetData[0];
-    sheetData.slice(1).forEach(r=>{
-      if(!Array.isArray(r))return;
-      const mapped=INCLUDED_COLUMNS.map(h=>{
-        const idx=headers.indexOf(h);
-        return idx===-1?"":r[idx]||"";
-      });
-      const tsIdx=headers.indexOf("Timestamp");
-      mapped[0]=tsIdx>=0?r[tsIdx]:"";
-      mapped[1]=sheet;
-      out.push(mapped);
-    });
-  });
-  return out;
-}
+    const label = document.createElement('label');
+    label.textContent = h;
+    field.appendChild(label);
 
-function populateFilters() {
-  const units = new Set();
-  const sheetNames = new Set();
-  const statuses = [
-    "Order Received","Print Process","Print Received","For Work",
-    "From Work Received","Finishing","Stitching",
-    "Ready For Billing","Delivered","Hold"
-  ];
-
-  const uIdx = headers.indexOf("Unit");
-  const sIdx = headers.indexOf("Sheet Name");
-
-  rows.forEach(r => {
-    if (r[uIdx]) units.add(r[uIdx]);
-    if (r[sIdx]) sheetNames.add(r[sIdx]);
-  });
-
-  document.getElementById("filterUnit").innerHTML =
-    `<option value="">All</option>` + [...units].map(u => `<option>${u}</option>`).join("");
-
-  document.getElementById("filterSheet").innerHTML =
-    `<option value="">All</option>` + [...sheetNames].map(n => `<option>${n}</option>`).join("");
-
-  document.getElementById("statusCheckboxes").innerHTML =
-    statuses.map(s => `<label><input type="checkbox" value="${s}"> ${s}</label>`).join("");
-}
-
-
-function applyFilters(){
-  const orderNo=safeLower(document.getElementById("filterOrderNo").value);
-  const oStart=document.getElementById("filterOrderStart").value,oEnd=document.getElementById("filterOrderEnd").value;
-  const dStart=document.getElementById("filterDeliveryStart").value,dEnd=document.getElementById("filterDeliveryEnd").value;
-  const unit=document.getElementById("filterUnit").value;
-  const sheetName = document.getElementById("filterSheet").value;
-  const selStatuses=[...document.querySelectorAll(".status-checkboxes input:checked")].map(i=>i.value);
-  const iO=headers.indexOf("Order No."),iOD=headers.indexOf("Order Date"),iDD=headers.indexOf("Delivery Date"),iU=headers.indexOf("Unit"),iS=headers.indexOf("Status");
-  filteredRows=rows.filter(r=>{
-    const od=new Date(r[iOD]||""),dd=new Date(r[iDD]||"");
-    return(!orderNo||safeLower(r[iO]).includes(orderNo))&&(!sheetName || r[headers.indexOf("Sheet Name")] === sheetName) &&
-(!unit||r[iU]===unit)&&(!selStatuses.length||selStatuses.includes(r[iS]))&&(!oStart||od>=new Date(oStart))&&(!oEnd||od<=new Date(oEnd+"T23:59:59"))&&(!dStart||dd>=new Date(dStart))&&(!dEnd||dd<=new Date(dEnd+"T23:59:59"));
-  });
-  currentPage=1;renderTable();
-}
-
-function resetFilters(){
-  document.querySelectorAll("input,select").forEach(e=>e.value="");
-  document.querySelectorAll(".status-checkboxes input").forEach(i=>i.checked=false);
-  filteredRows=rows;currentPage=1;renderTable();
-}
-
-function renderTable(){
-  const tbl=document.getElementById("dataTable");
-  if(!filteredRows.length){tbl.innerHTML="<tr><td>No data found</td></tr>";document.getElementById("pagination").innerHTML="";return;}
-  const start=(currentPage-1)*rowsPerPage,end=start+rowsPerPage,page=filteredRows.slice(start,end);
-  let html="<thead><tr>"+headers.map(h=>`<th>${h}</th>`).join("")+"<th>Actions</th></tr></thead><tbody>";
-
-  page.forEach(r=>{
-    html+="<tr>";
-    headers.forEach((h,i)=>{
-      let hClean = h.trim();
-      let tdClass = hClean === 'Order No.' ? ' class="order-no"' : '';
-      let val=r[i]||"",hLow=safeLower(h);
-      if(hLow.includes("timestamp"))val=formatDateTime(val);
-      else if(hLow.includes("date"))val=formatDateTime(val);
-      else if((hLow.includes("image")||hLow.includes("photo"))&&val.includes("drive.google.com")){
-        const t=toThumb(val);
-        val=t?`<a href="${val}" target="_blank"><img src="${t}"></a>`:val;
-      }else if(h==="Status"){
-        const sheetStatus=safeLower(r[i]);
-        const allStatuses=["Order Received","Print Process","Print Received","For Work","From Work Received","Finishing","Stitching","Ready For Billing","Delivered","Hold"];
-        val="<select>"+allStatuses.map(s=>{
-          const sel=safeLower(s)===sheetStatus?"selected":"";
-          return `<option ${sel}>${s}</option>`;
-        }).join("")+"</select>";
-      }else if(h==="Remark")val=`<div class='remark-cell'>${val}</div>`;
-      html+=`<td>${val}</td>`;
-    });
-    html+=`
-  <td>
-    <button class='save-btn' onclick="saveRow(this,'${r[1]}')">Save</button>
-    <button onclick="generateOrderPrint('${r[1]}','${r[headers.indexOf("Order No.")]}')">🧾 Print</button>
-  </td>
-</tr>`;
-
-  });
-
-  tbl.innerHTML=html+"</tbody>";
-  renderPagination();
-}
-
-function renderPagination(){
-  const totalPages=Math.ceil(filteredRows.length/rowsPerPage);
-  const pg=document.getElementById("pagination");
-  if(totalPages<=1){pg.innerHTML="";return;}
-  let html=`<button onclick="gotoPrev()" ${currentPage===1?"disabled":""}>← Previous</button>`;
-  const startPage=Math.max(1,currentPage-2);
-  const endPage=Math.min(totalPages,startPage+4);
-  for(let i=startPage;i<=endPage;i++){
-    html+=`<button class="${i===currentPage?'active':''}" onclick="gotoPage(${i})">${i}</button>`;
-  }
-  html+=`<button onclick="gotoNext(${totalPages})" ${currentPage===totalPages?"disabled":""}>Next →</button>`;
-  pg.innerHTML=html;
-}
-
-function gotoPage(p){currentPage=p;renderTable();}
-function gotoPrev(){if(currentPage>1){currentPage--;renderTable();}}
-function gotoNext(total){if(currentPage<total){currentPage++;renderTable();}}
-function changeEntries(){rowsPerPage=parseInt(document.getElementById("entriesSelect").value);currentPage=1;renderTable();}
-
-function searchTable(){
-  const term=safeLower(document.getElementById("searchBar").value);
-  filteredRows=rows.filter(r=>r.some(c=>safeLower(c).includes(term)));
-  currentPage=1;renderTable();
-}
-
-async function saveRow(btn,sheet){
-  const tr=btn.closest("tr"),tds=[...tr.children];
-  const orderCell = tr.querySelector("td.order-no");
-  let orderNo = orderCell ? orderCell.innerText.trim() : "";
-  if (!orderNo) {
-    const iO = headers.findIndex(h => h.trim() === "Order No.");
-    if (iO >= 0) {
-      orderNo = tds[iO]?.innerText?.trim() || "";
-    }
-  }
-  console.log("🧾 Extracted Order No:", orderNo);
-  const sel=tr.querySelector("select"),rem=tr.querySelector(".remark-cell");
-  const status=sel?sel.value:"",remark=rem?rem.innerText.trim():"";
-  if(!orderNo)return alert("❌ Missing Order No.");
-  try{
-    const res=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sheetName:sheet,orderNo,status,remark})});
-    const j=await res.json();
-    if(j.success)alert("✅ Updated successfully");else throw new Error(j.error||"Failed");
-  }catch(e){alert("❌ "+e.message);}
-}
-
-loadData();
-async function generateOrderPrint(sheetName, orderNo) {
-  if (!confirm("Generate Order Print for " + orderNo + "?")) return;
-  try {
-    const res = await fetch(SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "print", sheetName, orderNo })
-    });
-    const data = await res.json();
-    if (data.success && data.url) {
-      window.open(data.url, "_blank");
+    let input;
+    if (/status/i.test(h)) {
+      input = document.createElement('select');
+      input.innerHTML = '<option value="">— Status —</option>' + STATUS_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('');
+    } else if (/delivery\s*date/i.test(h)) {
+      input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = 'e.g. 30/07/2026';
     } else {
-      alert("❌ " + (data.error || "Failed to generate PDF"));
+      input = document.createElement('input');
+      input.type = 'text';
     }
+    input.dataset.header = h;
+    field.appendChild(input);
+    grid.appendChild(field);
+  });
+
+  $('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  $('modalOverlay').classList.remove('open');
+}
+
+async function submitNewOrder() {
+  const inputs = $('modalGrid').querySelectorAll('[data-header]');
+  const values = {};
+  inputs.forEach(inp => {
+    if (inp.value.trim() !== '') values[inp.dataset.header] = inp.value.trim();
+  });
+
+  const msg = $('modalMsg');
+  const saveBtn = $('modalSave');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Adding…';
+  msg.textContent = '';
+  msg.className = 'modal-msg';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'create', sheet: currentSheet, values })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Failed to add order');
+    msg.textContent = 'Added ✓';
+    msg.classList.add('ok');
+    await loadSheetData(currentSheet);
+    setTimeout(closeModal, 500);
   } catch (err) {
-    alert("❌ " + err.message);
+    msg.textContent = 'Error: ' + err.message;
+    msg.classList.add('err');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Add order';
   }
 }
 
+async function connect() {
+  const url = $('apiUrl').value.trim();
+  if (!url) { alert('Paste your Apps Script Web App URL first.'); return; }
+  API_URL = url.replace(/\/$/, '');
+  setConn(false, 'Connecting…');
+  try {
+    const res = await fetch(`${API_URL}?action=sheets`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Failed to load sheets');
+    const sel = $('sheetSelect');
+    sel.innerHTML = '';
+    json.sheets.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      sel.appendChild(opt);
+    });
+    setConn(true, `Connected · ${json.sheets.length} sheets`);
+    $('workPanel').style.display = 'block';
+    if (json.sheets.length) loadSheetData(json.sheets[0]);
+  } catch (err) {
+    setConn(false, 'Connection failed');
+    alert('Could not connect: ' + err.message + '\n\nCheck the URL and that the Web App is deployed with access "Anyone".');
+  }
+}
+
+function setConn(on, text) {
+  $('connDot').className = 'dot ' + (on ? 'on' : 'off');
+  $('connText').textContent = text;
+}
+
+async function loadSheetData(sheetName) {
+  currentSheet = sheetName;
+  $('tbody').innerHTML = '<tr><td style="padding:20px;color:#888;">Loading…</td></tr>';
+  try {
+    const res = await fetch(`${API_URL}?action=data&sheet=${encodeURIComponent(sheetName)}`);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Failed to load data');
+    currentHeaders = json.data.headers;
+    currentRows = json.data.rows;
+    editState = {};
+    buildStatusFilterOptions();
+    renderTable();
+  } catch (err) {
+    $('tbody').innerHTML = `<tr><td style="padding:20px;color:var(--red);">Error: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+function statusHeader() {
+  return currentHeaders.find(h => /status/i.test(h)) || null;
+}
+function remarkHeader() {
+  return currentHeaders.find(h => /remark/i.test(h)) || null;
+}
+function imageHeader() {
+  return currentHeaders.find(h => /image|photo/i.test(h)) || null;
+}
+
+function buildStatusFilterOptions() {
+  const sh = statusHeader();
+  const sel = $('statusFilter');
+  sel.innerHTML = '<option value="">All</option>';
+  if (!sh) return;
+  const values = new Set();
+  currentRows.forEach(r => { const v = (r.values[sh] || '').trim(); if (v) values.add(v); });
+  [...values].sort().forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    sel.appendChild(opt);
+  });
+}
+
+function primaryColumns() {
+  const present = [];
+  PRIORITY_KEYS.forEach(rx => {
+    const h = currentHeaders.find(hh => rx.test(hh));
+    if (h && !present.includes(h)) present.push(h);
+  });
+  return present.slice(0, 7);
+}
+
+function renderTable() {
+  const sh = statusHeader();
+  const rh = remarkHeader();
+  const ih = imageHeader();
+  const primary = primaryColumns();
+  const search = $('searchBox').value.trim().toLowerCase();
+  const statusF = $('statusFilter').value;
+
+  // header row
+  const thead = $('theadRow');
+  thead.innerHTML = '';
+  if (ih) thead.innerHTML += '<th>Image</th>';
+  primary.forEach(h => thead.innerHTML += `<th>${escapeHtml(h)}</th>`);
+  thead.innerHTML += '<th>Details</th>';
+  thead.innerHTML += '<th>Status / Remarks</th>';
+
+  const filtered = currentRows.filter(row => {
+    if (statusF && (row.values[sh] || '').trim() !== statusF) return false;
+    if (!search) return true;
+    return Object.values(row.values).some(v => String(v || '').toLowerCase().includes(search));
+  });
+
+  $('rowStat').textContent = `${filtered.length} of ${currentRows.length} orders`;
+  $('emptyState').style.display = filtered.length ? 'none' : 'block';
+
+  const tbody = $('tbody');
+  tbody.innerHTML = '';
+
+  filtered.forEach(row => {
+    const tr = document.createElement('tr');
+
+    if (ih) {
+      const raw = row.values[ih] || '';
+      const src = driveThumb(raw);
+      tr.innerHTML += `<td class="thumb">${src ? `<img src="${src}" loading="lazy" onerror="this.style.display='none'">` : ''}</td>`;
+    }
+
+    primary.forEach(h => {
+      tr.innerHTML += `<td>${escapeHtml(row.values[h] || '')}</td>`;
+    });
+
+    // details toggle
+    const detailsId = `details-${row.rowNumber}`;
+    const tdDetails = document.createElement('td');
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'details-toggle';
+    toggleBtn.textContent = 'View all ›';
+    toggleBtn.onclick = () => toggleDetails(detailsId, toggleBtn);
+    tdDetails.appendChild(toggleBtn);
+    tr.appendChild(tdDetails);
+
+    // status / remark editor
+    const tdEdit = document.createElement('td');
+    tdEdit.appendChild(buildEditCell(row, sh, rh));
+    tr.appendChild(tdEdit);
+
+    tbody.appendChild(tr);
+
+    // hidden details row
+    const detailTr = document.createElement('tr');
+    detailTr.className = 'details-panel';
+    detailTr.id = detailsId;
+    const colSpan = (ih ? 1 : 0) + primary.length + 2;
+    const otherHeaders = currentHeaders.filter(h => !primary.includes(h) && h !== ih);
+    detailTr.innerHTML = `<td colspan="${colSpan}"><div class="details-grid">` +
+      otherHeaders.map(h => `<div><b>${escapeHtml(h)}</b>${linkify(row.values[h] || '—')}</div>`).join('') +
+      `</div></td>`;
+    tbody.appendChild(detailTr);
+  });
+}
+
+function toggleDetails(id, btn) {
+  const el = document.getElementById(id);
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? 'Hide details ‹' : 'View all ›';
+}
+
+function buildEditCell(row, sh, rh) {
+  const wrap = document.createElement('div');
+  wrap.className = 'edit-cell';
+
+  const currentStatus = sh ? (row.values[sh] || '') : '';
+  if (currentStatus) {
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + statusClass(currentStatus);
+    badge.textContent = currentStatus;
+    badge.style.marginBottom = '2px';
+    wrap.appendChild(badge);
+  }
+
+  const editRow = document.createElement('div');
+  editRow.className = 'edit-row';
+
+  let statusInput;
+  if (sh) {
+    statusInput = document.createElement('select');
+    statusInput.innerHTML = '<option value="">— Status —</option>' +
+      STATUS_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('') +
+      (currentStatus && !STATUS_OPTIONS.includes(currentStatus) ? `<option value="${escapeHtml(currentStatus)}" selected>${escapeHtml(currentStatus)}</option>` : '');
+    statusInput.value = currentStatus;
+    editRow.appendChild(statusInput);
+  }
+  wrap.appendChild(editRow);
+
+  let remarkInput;
+  if (rh) {
+    remarkInput = document.createElement('input');
+    remarkInput.type = 'text';
+    remarkInput.placeholder = 'Remarks';
+    remarkInput.value = row.values[rh] || '';
+    wrap.appendChild(remarkInput);
+  }
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'edit-row';
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'btn-save';
+  saveBtn.textContent = 'Save';
+  const msg = document.createElement('span');
+  msg.className = 'save-msg';
+  btnRow.appendChild(saveBtn);
+  btnRow.appendChild(msg);
+  wrap.appendChild(btnRow);
+
+  saveBtn.addEventListener('click', async () => {
+    const updates = {};
+    if (sh && statusInput) updates[sh] = statusInput.value;
+    if (rh && remarkInput) updates[rh] = remarkInput.value;
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+    msg.textContent = '';
+    msg.className = 'save-msg';
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'update', sheet: currentSheet, rowNumber: row.rowNumber, updates })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Save failed');
+      row.values = { ...row.values, ...updates };
+      msg.textContent = 'Saved ✓';
+      msg.classList.add('ok');
+      if (sh) {
+        const oldBadge = wrap.querySelector('.badge');
+        const newVal = updates[sh] || '';
+        if (oldBadge) { oldBadge.textContent = newVal; oldBadge.className = 'badge ' + statusClass(newVal); }
+      }
+      buildStatusFilterOptions();
+    } catch (err) {
+      msg.textContent = 'Error: ' + err.message;
+      msg.classList.add('err');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save';
+    }
+  });
+
+  return wrap;
+}
+
+function statusClass(status) {
+  const s = status.toLowerCase().replace(/\s+/g, '');
+  if (!s) return 'status-empty';
+  if (s.includes('cancel')) return 'status-cancelled';
+  if (s.includes('deliver') || s.includes('complete') || s.includes('done')) return 'status-delivered';
+  if (s.includes('dispatch') || s.includes('ship')) return 'status-dispatched';
+  if (s.includes('pick')) return 'status-picked';
+  return '';
+}
+
+function driveThumb(url) {
+  if (!url) return '';
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/id=([a-zA-Z0-9_-]+)/);
+  if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w200`;
+  if (/^https?:\/\//i.test(url)) return url;
+  return '';
+}
+
+function linkify(text) {
+  const t = escapeHtml(text);
+  if (/^https?:\/\//i.test(text)) return `<a href="${text}" target="_blank" rel="noopener">${t}</a>`;
+  return t;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 </script>
 </body>
 </html>
